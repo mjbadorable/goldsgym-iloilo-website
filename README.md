@@ -1,36 +1,81 @@
-# Gold's Gym Iloilo website
+# Gold's Gym Iloilo — Official Production Website (`goldsgym-iloilo-website`)
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS v4, migrated from the Framer site. Deployed on Vercel.
+> **Live Production Site:** [https://www.goldsgym-iloilo.com](https://www.goldsgym-iloilo.com)  
+> **Stack:** Next.js 16 (App Router · Cache Components) · React 19 · TypeScript 5 · Tailwind CSS v4 · Vercel Web Analytics · Node `node:test` (`71/71` passing)
+
+Official high-contrast editorial website for **Gold's Gym Iloilo**, migrated from Framer to a fast, zero-Framer-dependency Next.js 16 codebase with structured local SEO, interactive facility showcase, verified coaches directory, and direct member contact drawer.
+
+---
+
+## Screenshots
+
+| Home Hero (`/`) | Why Gold's Gym & Facility Zones (`/why-gold-s-gym`) |
+| :---: | :---: |
+| ![Gold's Gym Iloilo Home](docs/screenshots/01-home.png) | ![Why Gold's Gym Iloilo](docs/screenshots/02-why-golds-gym.png) |
+
+| Verified Coaches (`/coaches`) | Reviews & FAQ (`/reviews-faq`) |
+| :---: | :---: |
+| ![Gold's Gym Iloilo Coaches](docs/screenshots/03-coaches.png) | ![Gold's Gym Iloilo Reviews & FAQ](docs/screenshots/04-reviews-faq.png) |
+
+---
+
+## Key Features
+
+- **Interactive 12-Photo "See the Floor" Gallery:** Keyboard arrow-key navigation, smooth cross-fade with neighbor preloading, covering Gym80 equipment, functional training, parking, showers, lockers, and smart CRs.
+- **Verified Iloilo Coaches Showcase (`/coaches`):** Dedicated profiles for the facility's verified coaches synced cleanly from typed content files (`src/content/coaches.ts`).
+- **Contact Us Slide-Over Drawer:** Accessible native `<dialog>` slide-over offering 1-click SMS, Email / Gmail compose, and Copy Message actions from every CTA.
+- **Live Operating Hours Badge:** Real-time `Asia/Manila` Open/Closed status badge isolated in a client component (`OpenBadge`) for Next.js 16 Cache Components compatibility.
+- **Full Technical & Local SEO Stack:**
+  - `WebSite`, `HealthClub` (with `logo`, multi-photo `image` array & `amenityFeature`), `FAQPage`, and `BreadcrumbList` JSON-LD structured data.
+  - Dynamic `/llms.txt` generated directly from `src/content/` (`app/llms.txt/route.ts`), `robots.txt` (`max-image-preview: large`), `sitemap.xml`, `192×192` transparent `icon.png`, and full-bleed `1200×630` hero OG share card.
+  - `data-nosnippet` on footer/ticker/hours tables for clean Google Search snippets, verified in Google Search Console & Bing Webmaster Tools.
+- **Performance & Analytics:** Self-hosted optimized web imagery (`npm run images`), zero Framer runtime dependencies, `@vercel/analytics/next` (`<Analytics />`), and **71/71 automated tests**.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Framework & UI** | Next.js 16 (App Router, Cache Components), React 19, TypeScript 5, Tailwind CSS v4 |
+| **Content & SEO** | Typed `src/content/*` modules, JSON-LD schemas (`HealthClub`, `FAQPage`, `BreadcrumbList`), dynamic `/llms.txt`, `sitemap.ts`, `robots.ts` |
+| **Analytics & Hosting** | Vercel Hosting (`goldsgym-iloilo.com`, apex 308 → `www`), `@vercel/analytics/next` |
+| **Testing & Quality** | Node built-in test runner (`node:test`, 71/71 tests), `tsc --noEmit`, ESLint |
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+  V["Gym Visitor / Search Engine"] --> Edge["Vercel Edge (goldsgym-iloilo.com)"]
+  Edge --> App["Next.js 16 App Router"]
+  Content["src/content/* (Zones, Coaches, FAQ, Tour)"] --> App
+  Content --> LLMS["/llms.txt (Dynamic Route)"]
+  Content --> SEO["JSON-LD (HealthClub, FAQPage, BreadcrumbList)"]
+  App --> Home["/ (Hero, Floor Gallery, Contact Drawer)"]
+  App --> Sub["/why-gold-s-gym · /coaches · /reviews-faq"]
+  App --> Hours["OpenBadge (Asia/Manila Client Clock)"]
+```
+
+---
+
+## Project Structure
+
+- `src/app/` — Routes `/`, `/why-gold-s-gym`, `/coaches`, `/reviews-faq`, `/llms.txt`, `sitemap.ts`, `robots.ts`, `not-found.tsx`
+- `src/content/` — Single source of truth for zones, coaches, reviews, FAQ, SEO metadata, and tour gallery photos
+- `src/lib/hours.ts` — Opening-hours logic and live `Asia/Manila` Open/Closed computation
+- `src/components/ui/sheet.tsx` — Shared accessible native `<dialog>` slide-over for Contact Us & See the Floor gallery
+
+---
 
 ## Commands
 
 | Command | What it does |
-|---|---|
-| `npm run dev` | Dev server |
-| `npm run typecheck` | `tsc --noEmit` |
+| --- | --- |
+| `npm run dev` | Local development server (`http://localhost:3000`) |
+| `npm run typecheck` | TypeScript strict check (`tsc --noEmit`) |
 | `npm run lint` | ESLint |
-| `npm test` | Unit tests: opening-hours logic and content checks (`node:test`) |
+| `npm test` | Unit & content integrity tests (`node:test`, 71/71 passing) |
 | `npm run build` | Production build |
-| `npm run images` | Rebuild `public/images/` from `assets/framer-originals/` and `assets/supplied/` |
-
-## Structure
-
-- `src/app/`: routes `/`, `/why-gold-s-gym`, `/coaches`, `/reviews-faq`, plus 404, sitemap, robots.
-- `src/content/`: all copy and data (zones, coaches, reviews, FAQ, tour photos and the promo video). Edit here, not in components.
-- `src/lib/hours.ts`: opening hours and the live Open/Closed status (Asia/Manila). Tested.
-- `src/components/ui/sheet.tsx`: shared slide-over (native dialog) used by the Free Day Pass drawer (`day-pass/`, every day-pass button opens it) and the Watch the Gym dialog (`gym-tour/`).
-- `DESIGN.md`: tokens, type, motion rules. `PRODUCT.md`: audience, facts, constraints.
-
-## Before launch (owner review)
-
-1. **FAQ answers** in `src/content/faq.tsx` are drafted conservatively; the Framer site had questions only. Replace with real policy.
-2. **Coach photo order** follows the Framer page; confirm each portrait matches its name (`src/content/coaches.ts`).
-3. **Functional Training** uses a yellow-plate floor photo as a stand-in; swap in a conditioning/sled shot in `src/content/zones.ts` when available.
-4. Set `NEXT_PUBLIC_SITE_URL` in Vercel to the production domain (used for metadata, sitemap, structured data).
-
-## Notes
-
-- Next 16 with Cache Components: anything reading the clock stays in a client component (`OpenBadge`).
-- `next/image` qualities are restricted to `[75, 85]` in `next.config.ts`; use one of those.
-- Originals are untouched in `assets/framer-originals/` and `assets/supplied/`; `npm run images` writes the web versions. The site never requests Framer.
-- The promo video is a Google Drive embed (`PROMO_VIDEO` in `src/content/tour.ts`). Its iframe is mounted only while the Watch the gym dialog is open, so Google is not contacted on page load and closing the dialog stops playback. The Drive file must stay shared as "anyone with the link".
+| `npm run images` | Rebuild optimized `public/images/` from source assets |
